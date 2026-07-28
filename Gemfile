@@ -50,4 +50,6 @@ group :development, :test do
 
   gem 'rspec-rails'
   gem 'graphql'
+  gem 'graphiql-rails'
+  gem 'faker'
 end
