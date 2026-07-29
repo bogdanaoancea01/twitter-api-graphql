@@ -10,11 +10,23 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_07_28_121442) do
+ActiveRecord::Schema[8.1].define(version: 2026_07_29_091740) do
+  create_table "resources", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "description"
+    t.string "title"
+    t.integer "tweet_id", null: false
+    t.datetime "updated_at", null: false
+    t.string "url"
+    t.index ["tweet_id"], name: "index_resources_on_tweet_id"
+  end
+
   create_table "tweets", force: :cascade do |t|
     t.string "content"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "uuid"
   end
+
+  add_foreign_key "resources", "tweets"
 end
