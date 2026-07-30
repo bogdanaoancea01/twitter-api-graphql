@@ -10,7 +10,20 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_07_29_091740) do
+ActiveRecord::Schema[8.1].define(version: 2026_07_30_101637) do
+  create_table "images", force: :cascade do |t|
+    t.string "alt"
+    t.datetime "created_at", null: false
+    t.string "height"
+    t.integer "resource_id", null: false
+    t.string "secure_url"
+    t.string "type"
+    t.datetime "updated_at", null: false
+    t.string "url"
+    t.string "width"
+    t.index ["resource_id"], name: "index_images_on_resource_id"
+  end
+
   create_table "resources", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "description"
@@ -28,5 +41,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_29_091740) do
     t.string "uuid"
   end
 
+  add_foreign_key "images", "resources"
   add_foreign_key "resources", "tweets"
 end
