@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_07_30_101637) do
+ActiveRecord::Schema[8.1].define(version: 2026_07_30_112330) do
   create_table "images", force: :cascade do |t|
     t.string "alt"
     t.datetime "created_at", null: false
@@ -29,6 +29,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_30_101637) do
     t.string "description"
     t.string "title"
     t.integer "tweet_id", null: false
+    t.string "type"
     t.datetime "updated_at", null: false
     t.string "url"
     t.index ["tweet_id"], name: "index_resources_on_tweet_id"
