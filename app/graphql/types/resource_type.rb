@@ -2,8 +2,9 @@
 
 module Types
   class ResourceType < Types::BaseObject
-    field :title, String, null: false
-    field :description, String, null: false
-    field :url, String, null: false
+    field :title, String, null: true
+    field :description, String, null: true
+    field :url, String, null: true
+    field :images, [Types::ImageType], null: true
   end
 end
