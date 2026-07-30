@@ -7,8 +7,11 @@ class Mutations::CreateTweet < Mutations::BaseMutation
   field :errors, [String], null: false
 
   def resolve(content:)
-    tweet = Tweet.new(content: content)
-    tweet.uuid = SecureRandom.uuid
+    tweet = Tweet.new(content: content, uuid: SecureRandom.uuid)
+    urls = UrlFinderService.find(tweet.content)
+    resources = ResourceBuilderService.build(urls)
+    tweet.resources = resources
+
     if tweet.save
       {
         tweet: tweet,

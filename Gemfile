@@ -52,4 +52,5 @@ group :development, :test do
   gem 'graphql'
   gem 'graphiql-rails'
   gem 'faker'
+  gem 'opengraph_parser'
 end
