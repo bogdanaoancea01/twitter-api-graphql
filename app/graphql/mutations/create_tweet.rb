@@ -7,21 +7,13 @@ class Mutations::CreateTweet < Mutations::BaseMutation
   field :errors, [String], null: false
 
   def resolve(content:)
-    tweet = Tweet.new(content: content, uuid: SecureRandom.uuid)
-    urls = UrlFinderService.find(tweet.content)
-    resources = ResourceBuilderService.build(urls)
-    tweet.resources = resources
+    tweet = Tweet.create!(content: content, uuid: SecureRandom.uuid)
 
-    if tweet.save
-      {
-        tweet: tweet,
-        errors: []
-      }
-    else
-      {
-        tweet: nil,
-        errors: tweet.errors.full_messages
-      }
-    end
+    ScrappingJob.perform_later(tweet_id: tweet.id)
+
+    {
+      tweet: tweet
+    }
+
   end
 end
