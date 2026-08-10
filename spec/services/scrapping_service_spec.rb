@@ -76,18 +76,18 @@ RSpec.describe ScrappingService do
 
     context 'when tweet content does not contain an URL' do
       let(:tweet) do
-        Tweet.create!(
+        Tweet.new(
           uuid: SecureRandom.uuid,
           content: 'Today I learned something interesting'
         )
       end
 
-      it 'does not create a Resource' do
-        expect { subject }.not_to change(Resource, :count)
-      end
-
-      it 'does not create an Image' do
-        expect { subject }.not_to change(Image, :count)
+      it 'raises a MissingUrlError' do
+        expect { described_class.new(tweet).validate! }
+          .to raise_error(
+                MissingUrlError,
+                'Tweet content must contain at least one URL'
+              )
       end
     end
   end

@@ -9,10 +9,14 @@ class ScrappingService
 
   def call
     urls = extract_urls(@tweet.content)
+
     resources = build_resources(urls)
 
     @tweet.resources = resources
-    @tweet.save!
+  end
+
+  def validate!
+    raise MissingUrlError if extract_urls(@tweet.content).empty?
   end
 
   private
