@@ -1,0 +1,94 @@
+# frozen_string_literal: true
+
+require 'rails_helper'
+
+RSpec.describe ScrappingService do
+  fixtures :tweets
+
+  describe 'call' do
+    subject { described_class.new(tweet).call }
+
+    context 'when tweet content contains an URL' do
+      let(:tweet) { tweets(:ogp) }
+
+      context 'when URL defines an OpenGraph resource' do
+        before do
+          stub_request(:get, 'https://ogp.me/')
+            .to_return(
+              body: File.read('./spec/fixtures/success.html'),
+              status: 200
+            )
+        end
+
+        it 'creates a Resource' do
+          expect { subject }.to change(Resource, :count).by(1)
+
+          resource = tweet.resources.first
+
+          expect(resource.title).to eq('Open Graph protocol')
+          expect(resource.type).to eq('website')
+          expect(resource.description).to eq('The Open Graph protocol enables any web page to become a rich object in a social graph.')
+          expect(resource.url).to eq('https://ogp.me/')
+        end
+
+        it 'creates an Image' do
+          expect { subject }.to change(Image, :count).by(1)
+
+          image = tweet.resources.first.images.first
+
+          expect(image.url).to eq('https://ogp.me/logo.png')
+          expect(image.type).to eq('image/png')
+          expect(image.width).to eq('300')
+          expect(image.height).to eq('300')
+          expect(image.alt).to eq('The Open Graph logo')
+        end
+      end
+    end
+
+    context 'when tweet content contains multiple URLs' do
+      let(:tweet) do
+        Tweet.create!(
+          uuid: SecureRandom.uuid,
+          content: 'Check https://ogp.me/ and https://example.com/'
+        )
+      end
+
+      before do
+        stub_request(:get, 'https://ogp.me/')
+          .to_return(
+            body: File.read('./spec/fixtures/success.html'),
+            status: 200
+          )
+
+        stub_request(:get, 'https://example.com/')
+          .to_return(
+            body: File.read('./spec/fixtures/success.html'),
+            status: 200
+          )
+      end
+
+      it 'extracts all URLs and creates a Resource for each URL' do
+        expect { subject }.to change(Resource, :count).by(2)
+
+        expect(tweet.resources.count).to eq(2)
+      end
+    end
+
+    context 'when tweet content does not contain an URL' do
+      let(:tweet) do
+        Tweet.create!(
+          uuid: SecureRandom.uuid,
+          content: 'Today I learned something interesting'
+        )
+      end
+
+      it 'does not create a Resource' do
+        expect { subject }.not_to change(Resource, :count)
+      end
+
+      it 'does not create an Image' do
+        expect { subject }.not_to change(Image, :count)
+      end
+    end
+  end
+end

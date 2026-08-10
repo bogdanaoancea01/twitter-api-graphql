@@ -53,4 +53,5 @@ group :development, :test do
   gem 'graphiql-rails'
   gem 'faker'
   gem 'opengraph_parser'
+  gem 'webmock'
 end
