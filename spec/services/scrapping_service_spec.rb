@@ -38,8 +38,8 @@ RSpec.describe ScrappingService do
 
           expect(image.url).to eq('https://ogp.me/logo.png')
           expect(image.type).to eq('image/png')
-          expect(image.width).to eq('300')
-          expect(image.height).to eq('300')
+          expect(image.width).to eq(300)
+          expect(image.height).to eq(300)
           expect(image.alt).to eq('The Open Graph logo')
         end
       end
