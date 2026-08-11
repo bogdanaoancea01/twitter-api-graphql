@@ -14,8 +14,6 @@ class Mutations::CreateTweet < Mutations::BaseMutation
 
     ScrappingJob.perform_later(tweet_id: tweet.id)
 
-    tweet.save!
-
     {
       tweet: tweet,
       errors: []
