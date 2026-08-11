@@ -3,20 +3,20 @@
 require 'uri'
 
 class ScrappingService
-  def initialize(tweet)
-    @tweet = tweet
+  def initialize(owner)
+    @owner = owner
   end
 
   def call
-    urls = extract_urls(@tweet.content)
+    urls = extract_urls(@owner.content)
 
     resources = build_resources(urls)
 
-    @tweet.resources = resources
+    @owner.resources = resources
   end
 
   def validate!
-    raise MissingUrlError if extract_urls(@tweet.content).empty?
+    raise MissingUrlError if extract_urls(@owner.content).empty?
   end
 
   private

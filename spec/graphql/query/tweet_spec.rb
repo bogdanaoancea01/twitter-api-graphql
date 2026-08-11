@@ -17,7 +17,7 @@ RSpec.describe GraphqlController, type: :request do
 
     let!(:resource) do
       Resource.create!(
-        tweet: tweet,
+        resourceable: tweet,
         title: 'Open Graph protocol',
         description: 'The Open Graph protocol enables any web page to become a rich object in a social graph.',
         url: 'https://ogp.me/'
