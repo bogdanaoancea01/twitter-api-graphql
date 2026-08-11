@@ -22,7 +22,7 @@ class ScrappingService
   private
 
   def extract_urls(content)
-    URI.extract(content, ['http', 'https'])
+    URI.extract(content, %w[http https])
   end
 
   def build_resources(urls)

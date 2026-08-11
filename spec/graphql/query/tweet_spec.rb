@@ -58,27 +58,27 @@ RSpec.describe GraphqlController, type: :request do
       body = JSON.parse(response.body)
 
       expect(body).to eq(
-                        'data' => {
-                          'tweets' => [
-                            {
-                              'uuid' => tweet.uuid,
-                              'content' => tweet.content,
-                              'resources' => [
-                                {
-                                  'title' => resource.title,
-                                  'description' => resource.description,
-                                  'url' => resource.url,
-                                  'images' => [
-                                    {
-                                      'url' => image.url
-                                    }
-                                  ]
-                                }
-                              ]
-                            }
-                          ]
-                        }
-                      )
+        'data' => {
+          'tweets' => [
+            {
+              'uuid' => tweet.uuid,
+              'content' => tweet.content,
+              'resources' => [
+                {
+                  'title' => resource.title,
+                  'description' => resource.description,
+                  'url' => resource.url,
+                  'images' => [
+                    {
+                      'url' => image.url
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      )
     end
   end
 end

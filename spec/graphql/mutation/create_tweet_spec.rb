@@ -33,9 +33,9 @@ RSpec.describe GraphqlController, type: :request do
     end
 
     it 'saves a tweet in the database' do
-      expect {
+      expect do
         subject
-      }.to change { Tweet.count }.by(1)
+      end.to change { Tweet.count }.by(1)
 
       last_tweet = Tweet.last
       expect(last_tweet).to be_present

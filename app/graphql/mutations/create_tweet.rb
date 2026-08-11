@@ -23,6 +23,5 @@ class Mutations::CreateTweet < Mutations::BaseMutation
       tweet: nil,
       errors: [e.message]
     }
-
   end
 end
