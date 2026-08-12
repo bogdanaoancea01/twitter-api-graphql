@@ -74,6 +74,36 @@ RSpec.describe ScrappingService do
       end
     end
 
+    context 'when the owner is a Comment' do
+      subject { described_class.new(comment).call }
+
+      let(:comment) do
+        Comment.create!(
+          tweet: tweets(:ogp),
+          uuid: SecureRandom.uuid,
+          content: 'This is exactly the ladder I needed: https://ogp.me/'
+        )
+      end
+
+      before do
+        stub_request(:get, 'https://ogp.me/')
+          .to_return(
+            body: File.read('./spec/fixtures/success.html'),
+            status: 200
+          )
+      end
+
+      it 'creates a Resource owned by the comment' do
+        expect { subject }.to change(Resource, :count).by(1)
+
+        resource = comment.resources.first
+
+        expect(resource.resourceable).to eq(comment)
+        expect(resource.title).to eq('Open Graph protocol')
+        expect(resource.url).to eq('https://ogp.me/')
+      end
+    end
+
     context 'when tweet content does not contain an URL' do
       let(:tweet) do
         Tweet.new(
