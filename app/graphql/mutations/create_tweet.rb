@@ -12,7 +12,7 @@ class Mutations::CreateTweet < Mutations::BaseMutation
     ScrappingService.new(tweet).validate!
     tweet.save!
 
-    ScrappingJob.perform_later(tweet_id: tweet.id)
+    ScrappingJob.perform_later(record: tweet)
 
     {
       tweet: tweet,
