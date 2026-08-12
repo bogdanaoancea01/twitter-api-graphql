@@ -1,0 +1,60 @@
+# frozen_string_literal: true
+
+require 'rails_helper'
+
+RSpec.describe GraphqlController, type: :request do
+  describe 'commentCreate' do
+    subject do
+      post '/graphql', params: { query: query, variables: variables }
+    end
+
+    # A decoy, so attaching the comment to the right tweet is meaningful.
+    let!(:other_tweet) do
+      Tweet.create!(
+        uuid: SecureRandom.uuid,
+        content: 'Something else entirely: https://example.com/'
+      )
+    end
+
+    let!(:tweet) do
+      Tweet.create!(
+        uuid: SecureRandom.uuid,
+        content: 'Best thing I found in a while: https://ogp.me/'
+      )
+    end
+
+    let(:query) do
+      <<~GQL
+        mutation($input: CommentCreateInput!) {
+            commentCreate(input: $input) {
+                comment {
+                    uuid
+                }
+            }
+        }
+      GQL
+    end
+
+    let(:variables) do
+      {
+        "input": {
+          "tweetUuid": tweet.uuid,
+          "content": 'This is exactly the ladder I needed: https://ogp.me/'
+        }
+      }
+    end
+
+    it 'creates a comment on the tweet identified by the uuid' do
+      expect { subject }.to change(Comment, :count).by(1)
+
+      comment = Comment.last
+
+      expect(comment.tweet).to eq(tweet)
+      expect(comment.content).to eq('This is exactly the ladder I needed: https://ogp.me/')
+
+      body = JSON.parse(response.body)
+
+      expect(body.dig('data', 'commentCreate', 'comment', 'uuid')).to eq(comment.uuid)
+    end
+  end
+end

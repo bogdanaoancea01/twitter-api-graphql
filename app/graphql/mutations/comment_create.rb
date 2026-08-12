@@ -1,0 +1,16 @@
+# frozen_string_literal: true
+
+class Mutations::CommentCreate < Mutations::BaseMutation
+  argument :tweet_uuid, ID, required: true
+  argument :content, String, required: true
+
+  field :comment, Types::CommentType, null: true
+
+  def resolve(tweet_uuid:, content:)
+    tweet = Tweet.find_by(uuid: tweet_uuid)
+
+    comment = tweet.comments.create!(content: content, uuid: SecureRandom.uuid)
+
+    { comment: comment }
+  end
+end

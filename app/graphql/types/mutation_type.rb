@@ -10,5 +10,6 @@ module Types
     # end
 
     field :create_tweet, mutation: Mutations::CreateTweet
+    field :comment_create, mutation: Mutations::CommentCreate
   end
 end
