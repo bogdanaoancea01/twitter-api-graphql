@@ -144,3 +144,4 @@ For the features implementation follow this process:
 12. After each green implementation step, create a checkpoint commit.
 
 Do not make unrelated changes without explaining why.
+Do not document the code with comments.
