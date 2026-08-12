@@ -31,7 +31,7 @@ module Types
     field :tweets, [Types::TweetType], null: false
 
     def tweets
-      Tweet.all
+      Tweet.all.includes(resources: :images, comments: { resources: :images })
     end
 
     field :tweet, Types::TweetType, null: false do
