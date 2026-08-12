@@ -38,8 +38,6 @@ RSpec.describe GraphqlController, type: :request do
       GQL
     end
 
-    # A tweet with a resource and an image, plus a comment of its own with
-    # a resource and an image, so every nested association has something to load.
     def seed_tweet
       tweet = Tweet.create!(
         uuid: SecureRandom.uuid,

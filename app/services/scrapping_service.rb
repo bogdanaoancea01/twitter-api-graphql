@@ -29,9 +29,6 @@ class ScrappingService
     urls.filter_map do |url|
       og = OpenGraph.new(url, false)
 
-      # OpenGraph never raises, so an unreachable page or one without Open
-      # Graph tags comes back with nil fields. Persisting that builds a
-      # Resource the schema cannot serve.
       next unless usable?(og)
 
       resource = Resource.new(
@@ -46,7 +43,6 @@ class ScrappingService
     end
   end
 
-  # The fields ResourceType declares as non-null.
   def usable?(open_graph)
     open_graph.title.present? && open_graph.type.present? && open_graph.url.present?
   end

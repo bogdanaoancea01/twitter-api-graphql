@@ -8,7 +8,6 @@ RSpec.describe GraphqlController, type: :request do
       post '/graphql', params: { query: query, variables: variables }
     end
 
-    # A decoy, so attaching the comment to the right tweet is meaningful.
     let!(:other_tweet) do
       Tweet.create!(
         uuid: SecureRandom.uuid,
@@ -87,7 +86,6 @@ RSpec.describe GraphqlController, type: :request do
         expect(body['errors'].map { |error| error['message'] })
           .to include('No tweet found for the supplied uuid')
 
-        # The whole payload is null, so there is no comment field to be null.
         expect(body.dig('data', 'commentCreate')).to be_nil
       end
     end

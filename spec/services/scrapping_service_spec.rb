@@ -108,7 +108,6 @@ RSpec.describe ScrappingService do
         )
       end
 
-      # The parent tweet was scrapped earlier and already owns its own resources.
       let!(:tweet_resource) do
         Resource.create!(
           resourceable: parent_tweet,
