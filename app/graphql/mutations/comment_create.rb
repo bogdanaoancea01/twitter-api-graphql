@@ -11,10 +11,15 @@ class Mutations::CommentCreate < Mutations::BaseMutation
 
     raise GraphQL::ExecutionError, 'No tweet found for the supplied uuid' if tweet.nil?
 
-    comment = tweet.comments.create!(content: content, uuid: SecureRandom.uuid)
+    comment = tweet.comments.new(content: content, uuid: SecureRandom.uuid)
+
+    ScrappingService.new(comment).validate!
+    comment.save!
 
     ScrappingJob.perform_later(record: comment)
 
     { comment: comment }
+  rescue MissingUrlError => e
+    raise GraphQL::ExecutionError, e.message
   end
 end

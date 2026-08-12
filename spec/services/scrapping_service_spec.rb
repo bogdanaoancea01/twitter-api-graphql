@@ -147,7 +147,7 @@ RSpec.describe ScrappingService do
         expect { described_class.new(tweet).validate! }
           .to raise_error(
             MissingUrlError,
-            'Tweet content must contain at least one URL'
+            'Content must contain at least one URL'
           )
       end
     end
