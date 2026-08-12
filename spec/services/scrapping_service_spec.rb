@@ -74,6 +74,27 @@ RSpec.describe ScrappingService do
       end
     end
 
+    context 'when the URL has no usable Open Graph metadata' do
+      let(:tweet) do
+        Tweet.create!(
+          uuid: SecureRandom.uuid,
+          content: 'Looks promising: https://example.com/'
+        )
+      end
+
+      before do
+        stub_request(:get, 'https://example.com/')
+          .to_return(
+            body: '<html><head><title>Plain page</title></head><body>No Open Graph here</body></html>',
+            status: 200
+          )
+      end
+
+      it 'does not create a Resource' do
+        expect { subject }.not_to change(Resource, :count)
+      end
+    end
+
     context 'when the owner is a Comment' do
       subject { described_class.new(comment).call }
 

@@ -26,8 +26,13 @@ class ScrappingService
   end
 
   def build_resources(urls)
-    urls.map do |url|
+    urls.filter_map do |url|
       og = OpenGraph.new(url, false)
+
+      # OpenGraph never raises, so an unreachable page or one without Open
+      # Graph tags comes back with nil fields. Persisting that builds a
+      # Resource the schema cannot serve.
+      next unless usable?(og)
 
       resource = Resource.new(
         title: og.title,
@@ -39,6 +44,11 @@ class ScrappingService
       resource.images = build_images(Array(og.metadata[:image]))
       resource
     end
+  end
+
+  # The fields ResourceType declares as non-null.
+  def usable?(open_graph)
+    open_graph.title.present? && open_graph.type.present? && open_graph.url.present?
   end
 
   def build_images(data)

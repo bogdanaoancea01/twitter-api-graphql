@@ -87,6 +87,33 @@ RSpec.describe GraphqlController, type: :request do
       GQL
     end
 
+    context 'when a comment links to a page with no Open Graph metadata' do
+      before do
+        stub_request(:get, 'https://example.com/')
+          .to_return(
+            body: '<html><head><title>Plain page</title></head><body>Nothing here</body></html>',
+            status: 200
+          )
+
+        bad_comment = Comment.create!(
+          tweet: tweet,
+          uuid: SecureRandom.uuid,
+          content: 'Dead end: https://example.com/'
+        )
+
+        ScrappingService.new(bad_comment).call
+      end
+
+      it 'still returns every tweet rather than nulling the whole query' do
+        post '/graphql', params: { query: query }
+
+        body = JSON.parse(response.body)
+
+        expect(body['errors']).to be_nil
+        expect(body.dig('data', 'tweets')).to be_present
+      end
+    end
+
     it 'returns all tweets with their resources, images and comments' do
       post '/graphql', params: { query: query }
 
