@@ -9,6 +9,8 @@ class Mutations::CommentCreate < Mutations::BaseMutation
   def resolve(tweet_uuid:, content:)
     tweet = Tweet.find_by(uuid: tweet_uuid)
 
+    raise GraphQL::ExecutionError, 'No tweet found for the supplied uuid' if tweet.nil?
+
     comment = tweet.comments.create!(content: content, uuid: SecureRandom.uuid)
 
     ScrappingJob.perform_later(record: comment)

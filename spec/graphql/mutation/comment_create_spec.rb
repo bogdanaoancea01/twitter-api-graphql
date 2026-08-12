@@ -64,5 +64,32 @@ RSpec.describe GraphqlController, type: :request do
 
       expect(ScrappingJob).to have_received(:perform_later).with(record: Comment.last)
     end
+
+    context 'when no tweet has the supplied uuid' do
+      let(:variables) do
+        {
+          "input": {
+            "tweetUuid": SecureRandom.uuid,
+            "content": 'This is exactly the ladder I needed: https://ogp.me/'
+          }
+        }
+      end
+
+      it 'does not create a comment' do
+        expect { subject }.not_to change(Comment, :count)
+      end
+
+      it 'returns a GraphQL error rather than a null comment' do
+        subject
+
+        body = JSON.parse(response.body)
+
+        expect(body['errors'].map { |error| error['message'] })
+          .to include('No tweet found for the supplied uuid')
+
+        # The whole payload is null, so there is no comment field to be null.
+        expect(body.dig('data', 'commentCreate')).to be_nil
+      end
+    end
   end
 end
