@@ -77,11 +77,22 @@ RSpec.describe ScrappingService do
     context 'when the owner is a Comment' do
       subject { described_class.new(comment).call }
 
+      let(:parent_tweet) { tweets(:ogp) }
+
       let(:comment) do
         Comment.create!(
-          tweet: tweets(:ogp),
+          tweet: parent_tweet,
           uuid: SecureRandom.uuid,
           content: 'This is exactly the ladder I needed: https://ogp.me/'
+        )
+      end
+
+      # The parent tweet was scrapped earlier and already owns its own resources.
+      let!(:tweet_resource) do
+        Resource.create!(
+          resourceable: parent_tweet,
+          title: 'Example Domain',
+          url: 'https://example.com/'
         )
       end
 
@@ -101,6 +112,26 @@ RSpec.describe ScrappingService do
         expect(resource.resourceable).to eq(comment)
         expect(resource.title).to eq('Open Graph protocol')
         expect(resource.url).to eq('https://ogp.me/')
+      end
+
+      it 'creates an Image for the comment resource' do
+        expect { subject }.to change(Image, :count).by(1)
+
+        image = comment.resources.first.images.first
+
+        expect(image.url).to eq('https://ogp.me/logo.png')
+        expect(image.type).to eq('image/png')
+        expect(image.width).to eq(300)
+        expect(image.height).to eq(300)
+        expect(image.alt).to eq('The Open Graph logo')
+      end
+
+      it 'keeps the comment resources separate from the parent tweet resources' do
+        subject
+
+        expect(parent_tweet.reload.resources).to contain_exactly(tweet_resource)
+        expect(comment.resources.map(&:url)).to eq(['https://ogp.me/'])
+        expect(parent_tweet.resources.to_a & comment.resources.to_a).to be_empty
       end
     end
 
