@@ -11,6 +11,8 @@ class Mutations::CommentCreate < Mutations::BaseMutation
 
     comment = tweet.comments.create!(content: content, uuid: SecureRandom.uuid)
 
+    ScrappingJob.perform_later(record: comment)
+
     { comment: comment }
   end
 end

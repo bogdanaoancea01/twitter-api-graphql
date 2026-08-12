@@ -56,5 +56,13 @@ RSpec.describe GraphqlController, type: :request do
 
       expect(body.dig('data', 'commentCreate', 'comment', 'uuid')).to eq(comment.uuid)
     end
+
+    it 'starts a ScrappingJob for the comment' do
+      allow(ScrappingJob).to receive(:perform_later)
+
+      subject
+
+      expect(ScrappingJob).to have_received(:perform_later).with(record: Comment.last)
+    end
   end
 end
