@@ -74,6 +74,87 @@ RSpec.describe ScrappingService do
       end
     end
 
+    context 'when the URL has no usable Open Graph metadata' do
+      let(:tweet) do
+        Tweet.create!(
+          uuid: SecureRandom.uuid,
+          content: 'Looks promising: https://example.com/'
+        )
+      end
+
+      before do
+        stub_request(:get, 'https://example.com/')
+          .to_return(
+            body: '<html><head><title>Plain page</title></head><body>No Open Graph here</body></html>',
+            status: 200
+          )
+      end
+
+      it 'does not create a Resource' do
+        expect { subject }.not_to change(Resource, :count)
+      end
+    end
+
+    context 'when the owner is a Comment' do
+      subject { described_class.new(comment).call }
+
+      let(:parent_tweet) { tweets(:ogp) }
+
+      let(:comment) do
+        Comment.create!(
+          tweet: parent_tweet,
+          uuid: SecureRandom.uuid,
+          content: 'This is exactly the ladder I needed: https://ogp.me/'
+        )
+      end
+
+      let!(:tweet_resource) do
+        Resource.create!(
+          resourceable: parent_tweet,
+          title: 'Example Domain',
+          url: 'https://example.com/'
+        )
+      end
+
+      before do
+        stub_request(:get, 'https://ogp.me/')
+          .to_return(
+            body: File.read('./spec/fixtures/success.html'),
+            status: 200
+          )
+      end
+
+      it 'creates a Resource owned by the comment' do
+        expect { subject }.to change(Resource, :count).by(1)
+
+        resource = comment.resources.first
+
+        expect(resource.resourceable).to eq(comment)
+        expect(resource.title).to eq('Open Graph protocol')
+        expect(resource.url).to eq('https://ogp.me/')
+      end
+
+      it 'creates an Image for the comment resource' do
+        expect { subject }.to change(Image, :count).by(1)
+
+        image = comment.resources.first.images.first
+
+        expect(image.url).to eq('https://ogp.me/logo.png')
+        expect(image.type).to eq('image/png')
+        expect(image.width).to eq(300)
+        expect(image.height).to eq(300)
+        expect(image.alt).to eq('The Open Graph logo')
+      end
+
+      it 'keeps the comment resources separate from the parent tweet resources' do
+        subject
+
+        expect(parent_tweet.reload.resources).to contain_exactly(tweet_resource)
+        expect(comment.resources.map(&:url)).to eq(['https://ogp.me/'])
+        expect(parent_tweet.resources.to_a & comment.resources.to_a).to be_empty
+      end
+    end
+
     context 'when tweet content does not contain an URL' do
       let(:tweet) do
         Tweet.new(
@@ -86,7 +167,7 @@ RSpec.describe ScrappingService do
         expect { described_class.new(tweet).validate! }
           .to raise_error(
             MissingUrlError,
-            'Tweet content must contain at least one URL'
+            'Content must contain at least one URL'
           )
       end
     end

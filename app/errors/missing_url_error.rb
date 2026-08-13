@@ -2,6 +2,6 @@
 
 class MissingUrlError < StandardError
   def initialize
-    super('Tweet content must contain at least one URL')
+    super('Content must contain at least one URL')
   end
 end
